@@ -1,0 +1,5 @@
+# AI integration (architecture only)
+State: NOT CONNECTED. `NoAiProvider` is the only provider; no networking code; no INTERNET permission. UI says "AI features are not connected yet." and disables generation. AI is off by default (`aiEnabled=false`), consent is per request.
+Pieces (`domain/ai/Ai.kt`): `AiProvider` interface; `PromptTemplates` (scenarios.v1, letter.v1, summary.v1, with safety guard incl. crisis reply); `AiResponseParser` (strict JSON, size caps, markdown-fence tolerant, crisis detection); `RateLimiter` (token bucket); `AiService` (enabled -> configured -> consent+share -> rate limit -> timeout -> parse). `AiShare` filters fields before anything is built into a prompt.
+UNIT TESTED with a fake provider that exists only in test sources.
+To connect a provider later: implement `AiProvider` against a backend proxy you control (never an API key in the APK), add INTERNET permission and a network-security config, update the privacy text, then expose it via `AppContainer.aiProvider`. Generated content is stored with provider id and prompt version and is always labelled fictional/speculative.

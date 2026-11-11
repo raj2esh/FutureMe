@@ -1,0 +1,6 @@
+# Database (Room v1, schema exported to app/schemas)
+Tables: user_profile, time_capsule, attachment, future_prediction, ai_letter, reflection, daily_thought. FKs with ON DELETE CASCADE from attachment/prediction/ai_letter/reflection to time_capsule. Indexes: time_capsule(status, delivery_at_utc), time_capsule(created_at), capsule_id on children, unique daily_thought(day_epoch).
+Drafts are time_capsule rows with status DRAFT (no separate draft table): autosave updates the row; sealing is one transaction DRAFT->SEALED setting sealed_at, delivery_at_utc, original_timezone, original_local_datetime, allow_editing.
+Status stored: DRAFT, SEALED, READY_TO_OPEN, OPENED. "Ready" is also derived at read time (SEALED and now >= delivery) so the UI is correct even if no job ran. notified_at is claimed with an atomic UPDATE ... WHERE notified_at IS NULL (exactly-once notification; released if posting fails).
+Deviation from the spec's entity list: mood is stored inside the encrypted content JSON (not a plaintext column); attachment `encryptedFilePath` is a random vault file name; reflection answers and current mood are one encrypted JSON.
+Migrations: none yet (v1). `MIGRATIONS` is empty and destructive migration is not enabled. No migration tests exist yet.
